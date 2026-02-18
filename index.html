@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>短信接收平台</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+}
+
+body {
+  background: #F7F8FA;
+  padding: 24px 16px;
+  padding-bottom: 120px;
+  color: #1D2129;
+  min-height: 100vh;
+}
+
+.header {
+  margin-bottom: 24px;
+  animation: fadeIn 0.6s ease forwards;
+}
+
+.header h3 {
+  font-size: 22px;
+  font-weight: 600;
+  color: #1D2129;
+  margin-bottom: 8px;
+}
+
+.header p {
+  font-size: 14px;
+  color: #86909C;
+}
+
+.table-container {
+  background: #FFFFFF;
+  border-radius: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+  animation: fadeIn 0.7s ease 0.1s forwards;
+  opacity: 0;
+}
+
+.table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+}
+
+table {
+  min-width: 680px;
+  width: 100%;
+  border-collapse: collapse;
+}
+
+thead th {
+  background: #F2F3F5;
+  color: #4E5969;
+  font-weight: 500;
+  text-align: left;
+  padding: 16px 14px;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 16px 14px;
+  font-size: 14px;
+  color: #1D2129;
+  border-top: 1px solid #E5E6EB;
+  white-space: nowrap;
+}
+
+tbody tr {
+  animation: rowSlide 0.4s ease forwards;
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+tbody tr:hover {
+  background: #FAFAFA;
+}
+
+.footer {
+  margin-top: 40px;
+  text-align: center;
+  font-size: 12px;
+  color: #86909C;
+  line-height: 1.7;
+  animation: fadeIn 0.6s ease 0.3s forwards;
+  opacity: 0;
+}
+
+@keyframes fadeIn {
+  to { opacity: 1; transform: translateY(0); }
+  from { opacity: 0; transform: translateY(8px); }
+}
+
+@keyframes rowSlide {
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+  <h3>短信接收</h3>
+  <p>短信API 实现一号一码一连接，取码模式</p>
+</div>
+
+<div class="table-container">
+  <div class="table-wrapper">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>时间</th>
+          <th>端口</th>
+          <th>发送号码</th>
+          <th>接收号码</th>
+          <th>内容</th>
+        </tr>
+      </thead>
+      <tbody id="list"></tbody>
+    </table>
+  </div>
+</div>
+
+<div class="footer">
+  <p>© 2026 微言（HK）數字服務技術 All Rights Reserved</p>
+  <p>增值电信业务经营许可证：粤B2-20260814</p>
+  <p>网站备案号：粤ICP备20267392号</p>
+</div>
+
+<script>
+let currentId = 2932;
+
+function randomPhone() {
+  let prefix = ["13","15","17","18","19"][Math.floor(Math.random()*5)];
+  let suffix = String(Math.floor(Math.random()*10000)).padStart(4,'0');
+  return `${prefix}****${suffix}`;
+}
+
+function randomCode() {
+  return String(Math.floor(Math.random()*1000000)).padStart(6,'0');
+}
+
+function realTime() {
+  const d = new Date();
+  const y = d.getFullYear();
+  const m = String(d.getMonth()+1).padStart(2,'0');
+  const day = String(d.getDate()).padStart(2,'0');
+  const h = String(d.getHours()).padStart(2,'0');
+  const min = String(d.getMinutes()).padStart(2,'0');
+  const s = String(d.getSeconds()).padStart(2,'0');
+  return `${y}-${m}-${day} ${h}:${min}:${s}`;
+}
+
+function addOneRecord() {
+  const tbody = document.getElementById('list');
+  const id = currentId++;
+  const time = realTime();
+  const port = Math.floor(Math.random()*300 + 200);
+  const send = '021 6644 0280';
+  const phone = randomPhone();
+  const code = randomCode();
+  
+  const content = `【腾讯科技】你正在登录微信，验证码${code}。转发可能导致账号被盗。如果这不是你本人操作，回复JZ可阻止该用户登录你的微信。`;
+
+  const tr = document.createElement('tr');
+  tr.innerHTML = `
+    <td>${id}</td>
+    <td>${time}</td>
+    <td>${port}</td>
+    <td>${send}</td>
+    <td>${phone}</td>
+    <td>${content}</td>
+  `;
+
+  tbody.insertBefore(tr, tbody.firstChild);
+
+  const temp = document.createElement('textarea');
+  temp.value = code;
+  document.body.appendChild(temp);
+  temp.select();
+  document.execCommand('copy');
+  document.body.removeChild(temp);
+}
+
+for(let i=0;i<10;i++){
+  addOneRecord();
+}
+
+setInterval(addOneRecord, 2000);
+</script>
+
+</body>
+</html>
